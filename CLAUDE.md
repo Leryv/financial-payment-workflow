@@ -1,6 +1,6 @@
 # CLAUDE.md — Project 02: Financial Document & Payment Workflow
 
-Read `AGENTS.md` first before making any change in `02-financial-payment-workflow/`.
+Read `AGENTS.md` first before making any change in `financial-payment-workflow/`.
 
 ## Key Rules
 - Enforce strict 1:1 LPT-to-Voucher integrity in `workflowSlice.ts`.
