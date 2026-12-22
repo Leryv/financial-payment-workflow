@@ -1,4 +1,4 @@
-# Project 02 — Financial Document & Payment Workflow System
+# Financial Document & Payment Workflow System
 
 Standalone, **100% client-side** interactive case study and Redux Toolkit workflow simulation for **Andika Ibnu Mubarok**'s portfolio (`financial-payment-workflow`), configured for static deployment on **Vercel**.
 
@@ -31,7 +31,7 @@ An approval-to-payment workflow built with **Laravel**, **Blade**, **Vite**, **M
 ## Project Structure
 
 ```text
-02-financial-payment-workflow/
+financial-payment-workflow/
 ├─ .agents/                  # Antigravity rules & AI skills
 ├─ .claude/                  # Claude Code memory, skills & slash commands
 ├─ AGENTS.md / CLAUDE.md     # Agent instructions
