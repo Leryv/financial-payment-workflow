@@ -1,29 +1,9 @@
-import {
-  CheckCircleOutlined,
-  CloudSyncOutlined,
-  EyeOutlined,
-  HistoryOutlined,
-  SyncOutlined,
-} from '@ant-design/icons';
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Empty,
-  Modal,
-  Row,
-  Space,
-  Statistic,
-  Table,
-  Tag,
-  Timeline,
-  Typography,
-  message,
-} from 'antd';
+import { CloudSyncOutlined, EyeOutlined, SyncOutlined } from '@ant-design/icons';
+import { Alert, Button, Empty, Modal, Space, Table, Typography, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { Key } from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { StatusPill } from '../components/common/StatusPill';
 import { ConfidentialityBanner } from '../components/workflow/ConfidentialityBanner';
 import { TransactionDetailDrawer } from '../components/workflow/TransactionDetailDrawer';
 import { TRANSLATIONS, formatIdr } from '../i18n/translations';
@@ -123,10 +103,13 @@ export function SapPostingPage() {
     {
       title: t.table.voucherCode,
       key: 'voucherCode',
+      width: 165,
       render: (_, v) => (
         <div>
-          <div className="font-mono text-xs font-semibold text-accent">{v.voucherCode}</div>
-          <div className="font-mono text-[11px] text-text-muted">← {v.lptCode}</div>
+          <div className="tabular-nums font-mono text-xs font-semibold text-accent">
+            {v.voucherCode}
+          </div>
+          <div className="tabular-nums font-mono text-[11px] text-text-muted">← {v.lptCode}</div>
         </div>
       ),
     },
@@ -134,8 +117,8 @@ export function SapPostingPage() {
       title: t.table.title,
       key: 'title',
       render: (_, v) => (
-        <div>
-          <div className="font-medium text-text">{v.title}</div>
+        <div className="min-w-[180px]">
+          <div className="text-[13px] font-medium text-text">{v.title}</div>
           <div className="text-xs text-text-muted">{v.payeeLabel}</div>
         </div>
       ),
@@ -145,16 +128,20 @@ export function SapPostingPage() {
       dataIndex: 'amount',
       key: 'amount',
       align: 'right',
+      width: 160,
       render: (amount: number) => (
-        <span className="font-mono text-xs font-semibold">{formatIdr(amount, locale)}</span>
+        <span className="tabular-nums font-mono text-xs font-semibold text-text">
+          {formatIdr(amount, locale)}
+        </span>
       ),
     },
     {
       title: t.table.sapDocId,
       key: 'sapDocId',
+      width: 185,
       render: (_, v) =>
         v.sapDocumentId ? (
-          <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <span className="tabular-nums font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             {v.sapDocumentId}
           </span>
         ) : (
@@ -164,19 +151,19 @@ export function SapPostingPage() {
     {
       title: t.table.sapStatus,
       key: 'sapState',
+      width: 175,
       render: (_, v) =>
         v.sapState === 'integrated' ? (
-          <Tag color="blue" icon={<CheckCircleOutlined />}>
-            {t.sap.alreadySyncedTag}
-          </Tag>
+          <StatusPill tone="blue">{t.sap.alreadySyncedTag}</StatusPill>
         ) : (
-          <Tag color="cyan">{t.sap.readyCardTitle}</Tag>
+          <StatusPill tone="cyan">{t.sap.readyCardTitle}</StatusPill>
         ),
     },
     {
       title: t.table.actions,
       key: 'actions',
       align: 'right',
+      width: 150,
       render: (_, v) => (
         <Space size={6}>
           {v.sapState !== 'integrated' && (
@@ -207,26 +194,28 @@ export function SapPostingPage() {
       dataIndex: 'sapDocumentId',
       key: 'sapDocumentId',
       render: (id: string) => (
-        <span className="font-mono text-xs font-semibold text-accent">{id}</span>
+        <span className="tabular-nums font-mono text-xs font-semibold text-accent">{id}</span>
       ),
     },
     {
       title: t.sap.resultVoucherCol,
       dataIndex: 'voucherCode',
       key: 'voucherCode',
-      render: (code: string) => <span className="font-mono text-xs">{code}</span>,
+      render: (code: string) => <span className="tabular-nums font-mono text-xs">{code}</span>,
     },
     {
       title: t.sap.resultLptCol,
       dataIndex: 'lptCode',
       key: 'lptCode',
-      render: (code: string) => <span className="font-mono text-xs">{code}</span>,
+      render: (code: string) => <span className="tabular-nums font-mono text-xs">{code}</span>,
     },
     {
       title: t.sap.resultTimestampCol,
       dataIndex: 'syncedAt',
       key: 'syncedAt',
-      render: (ts: string) => <span className="text-xs text-text-muted">{ts}</span>,
+      render: (ts: string) => (
+        <span className="tabular-nums font-mono text-xs text-text-muted">{ts}</span>
+      ),
     },
   ];
 
@@ -234,19 +223,20 @@ export function SapPostingPage() {
     <div className="space-y-5">
       {contextHolder}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="m-0 text-2xl font-semibold tracking-tight text-text">{t.sap.title}</h1>
-          <p className="mb-0 mt-1 max-w-3xl text-sm text-text-muted">{t.sap.subtitle}</p>
+      {/* Flat Editorial Header */}
+      <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="m-0 text-2xl font-semibold text-text">{t.sap.title}</h1>
+          <p className="m-0 max-w-3xl text-sm text-text-muted">{t.sap.subtitle}</p>
         </div>
-        <Tag color="gold" className="m-0 self-start px-3 py-1 font-semibold">
+        <StatusPill tone="amber" className="self-start sm:self-auto">
           {t.brand.simulationBadge}
-        </Tag>
-      </div>
+        </StatusPill>
+      </header>
 
-      {/* Two Clickable Summary Filter Cards */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} md={12}>
+      {/* Fused 2-Segment Ledger Filter Switcher + Posting Table Frame */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="grid grid-cols-1 divide-y divide-border border-b border-border md:grid-cols-2 md:divide-x md:divide-y-0">
           <button
             type="button"
             aria-pressed={filterMode === 'ready'}
@@ -254,32 +244,37 @@ export function SapPostingPage() {
               setFilterMode('ready');
               setSelectedRowKeys([]);
             }}
-            className="kpi-card w-full rounded-xl border-2 bg-surface p-5 text-left"
-            style={{
-              borderColor: filterMode === 'ready' ? 'var(--accent)' : 'var(--border)',
-            }}
+            className={`relative flex flex-col justify-between gap-2 border-0 p-4 text-left transition-colors ${
+              filterMode === 'ready'
+                ? 'bg-surface'
+                : 'bg-surface-muted/45 hover:bg-surface-muted/70'
+            }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <Statistic
-                title={t.sap.readyCardTitle}
-                value={readyVouchers.length}
-                prefix={<CloudSyncOutlined className="text-accent" />}
+            {filterMode === 'ready' && (
+              <span
+                className="absolute left-0 right-0 top-0 h-[2px] bg-[#1D4ED8] dark:bg-[#60A5FA]"
+                aria-hidden="true"
               />
+            )}
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.04em] text-text-muted">
+                {t.sap.readyCardTitle}
+              </span>
               {filterMode === 'ready' && (
-                <Tag color="blue" className="m-0">
-                  {t.sap.filterActiveHint}
-                </Tag>
+                <StatusPill tone="cyan">{t.sap.filterActiveHint}</StatusPill>
               )}
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-              <span>{t.sap.readyCardDesc}</span>
-              <span className="font-mono font-semibold text-text">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="tabular-nums font-mono text-[26px] font-semibold leading-none text-text">
+                {readyVouchers.length}
+              </span>
+              <span className="tabular-nums font-mono text-xs font-semibold text-text">
                 {formatIdr(readyTotalAmount, locale)}
               </span>
             </div>
+            <span className="text-xs text-text-muted">{t.sap.readyCardDesc}</span>
           </button>
-        </Col>
-        <Col xs={24} md={12}>
+
           <button
             type="button"
             aria-pressed={filterMode === 'integrated'}
@@ -287,108 +282,130 @@ export function SapPostingPage() {
               setFilterMode('integrated');
               setSelectedRowKeys([]);
             }}
-            className="kpi-card w-full rounded-xl border-2 bg-surface p-5 text-left"
-            style={{
-              borderColor: filterMode === 'integrated' ? 'var(--accent)' : 'var(--border)',
-            }}
+            className={`relative flex flex-col justify-between gap-2 border-0 p-4 text-left transition-colors ${
+              filterMode === 'integrated'
+                ? 'bg-surface'
+                : 'bg-surface-muted/45 hover:bg-surface-muted/70'
+            }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <Statistic
-                title={t.sap.integratedCardTitle}
-                value={integratedVouchers.length}
-                prefix={<CheckCircleOutlined className="text-emerald-600 dark:text-emerald-400" />}
+            {filterMode === 'integrated' && (
+              <span
+                className="absolute left-0 right-0 top-0 h-[2px] bg-[#1D4ED8] dark:bg-[#60A5FA]"
+                aria-hidden="true"
               />
+            )}
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.04em] text-text-muted">
+                {t.sap.integratedCardTitle}
+              </span>
               {filterMode === 'integrated' && (
-                <Tag color="blue" className="m-0">
-                  {t.sap.filterActiveHint}
-                </Tag>
+                <StatusPill tone="blue">{t.sap.filterActiveHint}</StatusPill>
               )}
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-              <span>{t.sap.integratedCardDesc}</span>
-              <span className="font-mono font-semibold text-text">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="tabular-nums font-mono text-[26px] font-semibold leading-none text-text">
+                {integratedVouchers.length}
+              </span>
+              <span className="tabular-nums font-mono text-xs font-semibold text-text">
                 {formatIdr(integratedTotalAmount, locale)}
               </span>
             </div>
+            <span className="text-xs text-text-muted">{t.sap.integratedCardDesc}</span>
           </button>
-        </Col>
-      </Row>
+        </div>
 
-      {/* Main Posting Table */}
-      <Card
-        title={filterMode === 'ready' ? t.sap.tableTitleReady : t.sap.tableTitleIntegrated}
-        extra={
-          filterMode === 'ready' && (
+        {/* Table Toolbar Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/30 px-4 py-2.5">
+          <h2 className="m-0 text-sm font-semibold text-text">
+            {filterMode === 'ready' ? t.sap.tableTitleReady : t.sap.tableTitleIntegrated}
+          </h2>
+          {filterMode === 'ready' && (
             <Button
               type="primary"
+              size="small"
               icon={<CloudSyncOutlined />}
               disabled={selectedRowKeys.length === 0}
               onClick={handleBatchSync}
             >
               {t.sap.batchSyncBtn(selectedRowKeys.length)}
             </Button>
-          )
-        }
-        className="border-border bg-surface"
-      >
+          )}
+        </div>
+
         {displayedVouchers.length === 0 ? (
-          <Empty
-            description={filterMode === 'ready' ? t.sap.emptyReady : t.sap.emptyIntegrated}
-          />
+          <div className="py-10">
+            <Empty
+              description={filterMode === 'ready' ? t.sap.emptyReady : t.sap.emptyIntegrated}
+            />
+          </div>
         ) : (
-          <Table<PaymentVoucher>
-            rowKey="id"
-            columns={columns}
-            dataSource={displayedVouchers}
-            pagination={false}
-            scroll={{ x: 760 }}
-            size="middle"
-            rowSelection={
-              filterMode === 'ready'
-                ? {
-                    selectedRowKeys,
-                    onChange: (keys) => setSelectedRowKeys(keys),
-                  }
-                : undefined
-            }
-          />
+          <div className="ledger-table">
+            <Table<PaymentVoucher>
+              rowKey="id"
+              columns={columns}
+              dataSource={displayedVouchers}
+              pagination={false}
+              scroll={{ x: 760 }}
+              size="middle"
+              rowSelection={
+                filterMode === 'ready'
+                  ? {
+                      selectedRowKeys,
+                      onChange: (keys) => setSelectedRowKeys(keys),
+                    }
+                  : undefined
+              }
+            />
+          </div>
         )}
-      </Card>
+      </section>
 
       <ConfidentialityBanner showSimulationDisclaimer />
 
-      {/* Audit Timeline */}
-      <Card
-        title={
-          <span className="flex items-center gap-2 text-base font-semibold">
-            <HistoryOutlined />
+      {/* Compact Monospace Event Log Panel */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex items-center justify-between border-b border-border bg-surface-muted/40 px-4 py-2.5">
+          <h2 className="m-0 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-text-muted">
             {t.sap.timelineTitle}
+          </h2>
+          <span className="tabular-nums font-mono text-[11px] text-text-muted">
+            {events.length} events
           </span>
-        }
-        className="border-border bg-surface"
-      >
-        {events.length === 0 ? (
-          <Empty description={t.sap.timelineEmpty} image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ) : (
-          <Timeline
-            items={events.slice(0, 12).map((evt) => ({
-              color: evt.step === 'SAP_INTEGRATED' ? 'green' : 'blue',
-              children: (
-                <div className="space-y-0.5 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-semibold text-text">{evt.entityCode}</span>
-                    <Tag className="m-0 text-[10px]">{evt.step}</Tag>
-                    <span className="text-text-muted">{evt.timestamp}</span>
-                  </div>
-                  <p className="m-0 text-text-muted">{evt.detail}</p>
-                </div>
-              ),
-            }))}
-          />
-        )}
-      </Card>
+        </div>
 
-      {/* SAP Posting Result Modal */}
+        {events.length === 0 ? (
+          <p className="m-0 px-4 py-6 text-center text-xs text-text-muted">
+            {t.sap.timelineEmpty}
+          </p>
+        ) : (
+          <ul className="m-0 list-none divide-y divide-border p-0">
+            {events.slice(0, 14).map((evt) => (
+              <li
+                key={evt.id}
+                className="flex flex-col gap-1 px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:gap-3"
+              >
+                <span className="tabular-nums shrink-0 font-mono text-[11px] text-text-muted">
+                  {evt.timestamp}
+                </span>
+                <span className="tabular-nums shrink-0 font-mono text-xs font-semibold text-text">
+                  {evt.entityCode}
+                </span>
+                <StatusPill
+                  tone={evt.step === 'SAP_INTEGRATED' ? 'green' : 'blue'}
+                  className="self-start sm:self-auto"
+                >
+                  <span className="font-mono text-[10px]">{evt.step}</span>
+                </StatusPill>
+                <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
+                  {evt.detail}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* SAP Posting Result Modal (transient success feedback) */}
       <Modal
         title={t.sap.resultModalTitle}
         open={lastSapSyncResults.length > 0}
@@ -401,13 +418,15 @@ export function SapPostingPage() {
       >
         <div className="space-y-3">
           <Alert type="success" showIcon message={t.sap.resultModalDesc} />
-          <Table<SapSyncResultItem>
-            rowKey="sapDocumentId"
-            columns={resultColumns}
-            dataSource={lastSapSyncResults}
-            pagination={false}
-            size="small"
-          />
+          <div className="ledger-table overflow-hidden rounded-[6px] border border-border">
+            <Table<SapSyncResultItem>
+              rowKey="sapDocumentId"
+              columns={resultColumns}
+              dataSource={lastSapSyncResults}
+              pagination={false}
+              size="small"
+            />
+          </div>
           <Typography.Text type="secondary" className="block text-xs">
             {t.disclaimers.omittedBranchesNote}
           </Typography.Text>

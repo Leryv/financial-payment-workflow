@@ -41,34 +41,70 @@ export function App({ initialEntries }: AppProps) {
             colorBorderSecondary: '#1E2F49',
             colorText: '#F1F5F9',
             colorTextSecondary: '#94A3B8',
-            borderRadius: 8,
+            borderRadius: 6,
+            boxShadow: 'none',
+            boxShadowSecondary: 'none',
             fontFamily:
-              'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+              "'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif",
+            fontFamilyCode:
+              "'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace",
           }
         : {
             colorPrimary: '#1D4ED8',
             colorLink: '#1D4ED8',
-            colorBgLayout: '#F5F7FB',
+            colorBgLayout: '#F6F8FB',
             colorBgContainer: '#FFFFFF',
             colorBgElevated: '#FFFFFF',
             colorBorder: '#DCE3EE',
             colorBorderSecondary: '#E7ECF4',
             colorText: '#111827',
             colorTextSecondary: '#4B5563',
-            borderRadius: 8,
+            borderRadius: 6,
+            boxShadow: 'none',
+            boxShadowSecondary: 'none',
             fontFamily:
-              'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+              "'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif",
+            fontFamilyCode:
+              "'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace",
           },
       components: {
         Layout: {
           headerBg: isDark ? '#0B1D36' : '#183F6F',
-          siderBg: isDark ? '#111C2E' : '#FFFFFF',
-          bodyBg: isDark ? '#080F1C' : '#F5F7FB',
+          bodyBg: isDark ? '#080F1C' : '#F6F8FB',
           footerBg: isDark ? '#111C2E' : '#FFFFFF',
         },
-        Menu: {
-          itemSelectedBg: isDark ? '#1A2942' : '#EBF2FF',
+        Card: {
+          boxShadowTertiary: 'none',
+          borderRadiusLG: 6,
+        },
+        Button: {
+          borderRadius: 6,
+          defaultShadow: 'none',
+          primaryShadow: 'none',
+          dangerShadow: 'none',
+        },
+        Table: {
+          headerBg: isDark ? '#16233A' : '#F8FAFC',
+          headerColor: isDark ? '#94A3B8' : '#4B5563',
+          headerSplitColor: 'transparent',
+          borderColor: isDark ? '#243856' : '#DCE3EE',
+          rowHoverBg: isDark ? '#16233A' : '#F8FAFC',
+        },
+        Modal: {
+          borderRadiusLG: 6,
+          boxShadow: isDark
+            ? '0 0 0 1px #243856'
+            : '0 0 0 1px #DCE3EE',
+        },
+        Tabs: {
+          inkBarColor: isDark ? '#60A5FA' : '#183F6F',
           itemSelectedColor: isDark ? '#60A5FA' : '#183F6F',
+        },
+        Segmented: {
+          borderRadius: 6,
+          borderRadiusSM: 4,
+          trackBg: isDark ? '#16233A' : '#EEF2F8',
+          itemSelectedBg: isDark ? '#1A2942' : '#FFFFFF',
         },
       },
     }),

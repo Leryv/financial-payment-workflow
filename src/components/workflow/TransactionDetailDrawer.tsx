@@ -1,13 +1,8 @@
-import {
-  CheckCircleOutlined,
-  CloudSyncOutlined,
-  FileTextOutlined,
-  PaperClipOutlined,
-} from '@ant-design/icons';
-import { Alert, Descriptions, Divider, Drawer, Space, Tag, Typography } from 'antd';
+import { Descriptions, Drawer, Space } from 'antd';
 import { TRANSLATIONS, formatIdr } from '../../i18n/translations';
 import { useAppSelector } from '../../store';
 import type { LptDocument, PaymentVoucher } from '../../types/domain';
+import { StatusPill } from '../common/StatusPill';
 
 interface TransactionDetailDrawerProps {
   open: boolean;
@@ -27,7 +22,7 @@ export function TransactionDetailDrawer({
 
   return (
     <Drawer
-      title={t.drawer.title}
+      title={<span className="text-sm font-semibold text-text">{t.drawer.title}</span>}
       placement="right"
       width={460}
       open={open}
@@ -35,23 +30,20 @@ export function TransactionDetailDrawer({
       destroyOnHidden
     >
       {lpt && (
-        <div className="space-y-4">
-          <Alert
-            type="success"
-            showIcon
-            icon={<CheckCircleOutlined />}
-            message={t.drawer.strictRuleNote}
-            className="text-xs"
-          />
+        <div className="space-y-5">
+          <div className="border-l-2 border-emerald-600/70 py-0.5 pl-3 text-xs text-text-muted dark:border-emerald-400/70">
+            {t.drawer.strictRuleNote}
+          </div>
 
-          <div>
-            <Typography.Title level={5} className="!mb-2 flex items-center gap-2">
-              <FileTextOutlined />
+          <section className="space-y-2">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-text-muted">
               {t.drawer.linkedLpt}
-            </Typography.Title>
+            </h3>
             <Descriptions bordered size="small" column={1}>
               <Descriptions.Item label={t.table.lptCode}>
-                <span className="font-mono font-semibold">{lpt.documentCode}</span>
+                <span className="tabular-nums font-mono text-xs font-semibold">
+                  {lpt.documentCode}
+                </span>
               </Descriptions.Item>
               <Descriptions.Item label={t.table.title}>{lpt.title}</Descriptions.Item>
               <Descriptions.Item label={t.table.payee}>{lpt.payeeLabel}</Descriptions.Item>
@@ -60,53 +52,62 @@ export function TransactionDetailDrawer({
               </Descriptions.Item>
               <Descriptions.Item label={t.table.category}>{lpt.categoryLabel}</Descriptions.Item>
               <Descriptions.Item label={t.table.amount}>
-                <span className="font-mono font-semibold">{formatIdr(lpt.amount, locale)}</span>
+                <span className="tabular-nums font-mono text-xs font-semibold">
+                  {formatIdr(lpt.amount, locale)}
+                </span>
               </Descriptions.Item>
-              <Descriptions.Item label={t.table.dueDate}>{lpt.dueDate}</Descriptions.Item>
+              <Descriptions.Item label={t.table.dueDate}>
+                <span className="tabular-nums font-mono text-xs">{lpt.dueDate}</span>
+              </Descriptions.Item>
               <Descriptions.Item label={t.table.lptStatus}>
                 {lpt.approvalState === 'approved' ? (
-                  <Tag color="green">{t.cashier.approvedTag}</Tag>
+                  <StatusPill tone="green">{t.cashier.approvedTag}</StatusPill>
                 ) : (
-                  <Tag color="gold">{t.cashier.inApprovalTag}</Tag>
+                  <StatusPill tone="amber">{t.cashier.inApprovalTag}</StatusPill>
                 )}
               </Descriptions.Item>
               {lpt.approvedBy && (
                 <Descriptions.Item label={t.drawer.approvedBy}>
-                  {lpt.approvedBy} ({lpt.approvedAt})
+                  <span>{lpt.approvedBy}</span>{' '}
+                  <span className="tabular-nums font-mono text-[11px] text-text-muted">
+                    ({lpt.approvedAt})
+                  </span>
                 </Descriptions.Item>
               )}
               <Descriptions.Item label={t.drawer.referenceNote}>
                 {lpt.referenceNote}
               </Descriptions.Item>
             </Descriptions>
-          </div>
+          </section>
 
-          <Divider className="!my-3" />
-
-          <div>
-            <Typography.Title level={5} className="!mb-2 flex items-center gap-2">
-              <PaperClipOutlined />
+          <section className="space-y-2">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-text-muted">
               {t.drawer.linkedVoucher}
-            </Typography.Title>
+            </h3>
             {voucher ? (
               <Descriptions bordered size="small" column={1}>
                 <Descriptions.Item label={t.table.voucherCode}>
-                  <span className="font-mono font-semibold">{voucher.voucherCode}</span>
+                  <span className="tabular-nums font-mono text-xs font-semibold text-accent">
+                    {voucher.voucherCode}
+                  </span>
                 </Descriptions.Item>
                 <Descriptions.Item label={t.table.paymentStatus}>
                   {voucher.paymentState === 'paid' ? (
-                    <Tag color="green">{t.cashier.paidTag}</Tag>
+                    <StatusPill tone="green">{t.cashier.paidTag}</StatusPill>
                   ) : (
-                    <Tag color="orange">{t.cashier.unpaidTag}</Tag>
+                    <StatusPill tone="amber">{t.cashier.unpaidTag}</StatusPill>
                   )}
                 </Descriptions.Item>
                 <Descriptions.Item label={t.drawer.evidenceFiles}>
                   {voucher.evidenceFiles.length > 0 ? (
                     <Space size={[4, 4]} wrap>
                       {voucher.evidenceFiles.map((file) => (
-                        <Tag key={file} className="font-mono text-xs">
+                        <span
+                          key={file}
+                          className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-text"
+                        >
                           {file}
-                        </Tag>
+                        </span>
                       ))}
                     </Space>
                   ) : (
@@ -115,35 +116,37 @@ export function TransactionDetailDrawer({
                 </Descriptions.Item>
                 {voucher.paidConfirmedBy && (
                   <Descriptions.Item label={t.drawer.paidConfirmedBy}>
-                    {voucher.paidConfirmedBy} ({voucher.paidAt})
+                    <span>{voucher.paidConfirmedBy}</span>{' '}
+                    <span className="tabular-nums font-mono text-[11px] text-text-muted">
+                      ({voucher.paidAt})
+                    </span>
                   </Descriptions.Item>
                 )}
               </Descriptions>
             ) : (
-              <Alert type="warning" showIcon message={t.drawer.noVoucherYet} />
+              <div className="border-l-2 border-amber py-1 pl-3 text-xs text-text-muted">
+                {t.drawer.noVoucherYet}
+              </div>
             )}
-          </div>
+          </section>
 
-          <Divider className="!my-3" />
-
-          <div>
-            <Typography.Title level={5} className="!mb-2 flex items-center gap-2">
-              <CloudSyncOutlined />
+          <section className="space-y-2">
+            <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-text-muted">
               {t.drawer.sapRecord}
-            </Typography.Title>
+            </h3>
             <Descriptions bordered size="small" column={1}>
               <Descriptions.Item label={t.table.sapStatus}>
                 {voucher?.sapState === 'integrated' ? (
-                  <Tag color="blue">{t.cashier.integratedTag}</Tag>
+                  <StatusPill tone="blue">{t.cashier.integratedTag}</StatusPill>
                 ) : voucher?.paymentState === 'paid' ? (
-                  <Tag color="cyan">{t.cashier.readyForSapTag}</Tag>
+                  <StatusPill tone="cyan">{t.cashier.readyForSapTag}</StatusPill>
                 ) : (
-                  <Tag>{t.table.notSynced}</Tag>
+                  <StatusPill tone="neutral">{t.table.notSynced}</StatusPill>
                 )}
               </Descriptions.Item>
               <Descriptions.Item label={t.table.sapDocId}>
                 {voucher?.sapDocumentId ? (
-                  <span className="font-mono font-semibold text-accent">
+                  <span className="tabular-nums font-mono text-xs font-semibold text-accent">
                     {voucher.sapDocumentId}
                   </span>
                 ) : (
@@ -152,13 +155,13 @@ export function TransactionDetailDrawer({
               </Descriptions.Item>
               {voucher?.sapSyncedAt && (
                 <Descriptions.Item label={t.drawer.syncedAt}>
-                  {voucher.sapSyncedAt}
+                  <span className="tabular-nums font-mono text-xs">{voucher.sapSyncedAt}</span>
                 </Descriptions.Item>
               )}
             </Descriptions>
-          </div>
+          </section>
 
-          <p className="m-0 pt-2 text-xs text-text-muted">
+          <p className="m-0 border-l-2 border-border pl-3 text-[12px] text-text-muted">
             {t.disclaimers.omittedBranchesNote}
           </p>
         </div>

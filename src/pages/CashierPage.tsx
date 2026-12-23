@@ -1,14 +1,13 @@
 import {
+  ArrowRightOutlined,
   CheckCircleOutlined,
   EyeOutlined,
   PaperClipOutlined,
   PlusOutlined,
-  SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import {
   Alert,
   Button,
-  Card,
   Col,
   Empty,
   Form,
@@ -20,7 +19,6 @@ import {
   Select,
   Space,
   Table,
-  Tag,
   Tooltip,
   Typography,
   message,
@@ -28,6 +26,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { StatusPill } from '../components/common/StatusPill';
 import { ConfidentialityBanner } from '../components/workflow/ConfidentialityBanner';
 import { TransactionDetailDrawer } from '../components/workflow/TransactionDetailDrawer';
 import { TRANSLATIONS, formatIdr } from '../i18n/translations';
@@ -177,14 +176,17 @@ export function CashierPage() {
       title: t.table.lptCode,
       dataIndex: 'documentCode',
       key: 'documentCode',
-      render: (code: string) => <span className="font-mono text-xs font-semibold">{code}</span>,
+      width: 150,
+      render: (code: string) => (
+        <span className="tabular-nums font-mono text-xs font-semibold text-text">{code}</span>
+      ),
     },
     {
       title: t.table.title,
       key: 'title',
       render: (_, doc) => (
-        <div>
-          <div className="font-medium text-text">{doc.title}</div>
+        <div className="min-w-[180px]">
+          <div className="text-[13px] font-medium text-text">{doc.title}</div>
           <div className="text-xs text-text-muted">
             {doc.payeeLabel} · {doc.categoryLabel}
           </div>
@@ -196,28 +198,35 @@ export function CashierPage() {
       dataIndex: 'amount',
       key: 'amount',
       align: 'right',
+      width: 165,
       render: (amount: number) => (
-        <span className="font-mono text-xs font-semibold">{formatIdr(amount, locale)}</span>
+        <span className="tabular-nums font-mono text-xs font-semibold text-text">
+          {formatIdr(amount, locale)}
+        </span>
       ),
     },
     {
       title: t.table.lptStatus,
       dataIndex: 'approvalState',
       key: 'approvalState',
+      width: 145,
       render: (state: LptDocument['approvalState']) =>
         state === 'approved' ? (
-          <Tag color="green">{t.cashier.approvedTag}</Tag>
+          <StatusPill tone="green">{t.cashier.approvedTag}</StatusPill>
         ) : (
-          <Tag color="gold">{t.cashier.inApprovalTag}</Tag>
+          <StatusPill tone="amber">{t.cashier.inApprovalTag}</StatusPill>
         ),
     },
     {
       title: t.table.voucherCode,
       key: 'voucherCode',
+      width: 155,
       render: (_, doc) => {
         const linked = vouchers.find((v) => v.lptId === doc.id);
         return linked ? (
-          <span className="font-mono text-xs font-semibold text-accent">{linked.voucherCode}</span>
+          <span className="tabular-nums font-mono text-xs font-semibold text-accent">
+            {linked.voucherCode}
+          </span>
         ) : (
           <span className="text-xs text-text-muted">{t.table.notGenerated}</span>
         );
@@ -227,6 +236,7 @@ export function CashierPage() {
       title: t.table.actions,
       key: 'actions',
       align: 'right',
+      width: 190,
       render: (_, doc) => (
         <Space size={6}>
           <Tooltip title={doc.approvalState === 'approved' ? t.cashier.ruleCallout : undefined}>
@@ -256,10 +266,13 @@ export function CashierPage() {
     {
       title: t.table.voucherCode,
       key: 'voucherCode',
+      width: 160,
       render: (_, v) => (
         <div>
-          <div className="font-mono text-xs font-semibold text-accent">{v.voucherCode}</div>
-          <div className="font-mono text-[11px] text-text-muted">← {v.lptCode}</div>
+          <div className="tabular-nums font-mono text-xs font-semibold text-accent">
+            {v.voucherCode}
+          </div>
+          <div className="tabular-nums font-mono text-[11px] text-text-muted">← {v.lptCode}</div>
         </div>
       ),
     },
@@ -267,8 +280,8 @@ export function CashierPage() {
       title: t.table.title,
       key: 'title',
       render: (_, v) => (
-        <div>
-          <div className="font-medium text-text">{v.title}</div>
+        <div className="min-w-[160px]">
+          <div className="text-[13px] font-medium text-text">{v.title}</div>
           <div className="text-xs text-text-muted">{v.payeeLabel}</div>
         </div>
       ),
@@ -278,8 +291,11 @@ export function CashierPage() {
       dataIndex: 'amount',
       key: 'amount',
       align: 'right',
+      width: 155,
       render: (amount: number) => (
-        <span className="font-mono text-xs font-semibold">{formatIdr(amount, locale)}</span>
+        <span className="tabular-nums font-mono text-xs font-semibold text-text">
+          {formatIdr(amount, locale)}
+        </span>
       ),
     },
     {
@@ -289,9 +305,12 @@ export function CashierPage() {
         v.evidenceFiles.length > 0 ? (
           <Space size={[4, 4]} wrap>
             {v.evidenceFiles.map((file) => (
-              <Tag key={file} className="m-0 font-mono text-[11px]">
+              <span
+                key={file}
+                className="rounded-[4px] border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-text"
+              >
                 {file}
-              </Tag>
+              </span>
             ))}
           </Space>
         ) : (
@@ -301,19 +320,21 @@ export function CashierPage() {
     {
       title: t.table.paymentStatus,
       key: 'paymentState',
+      width: 185,
       render: (_, v) =>
         v.sapState === 'integrated' ? (
-          <Tag color="blue">{t.cashier.integratedTag}</Tag>
+          <StatusPill tone="blue">{t.cashier.integratedTag}</StatusPill>
         ) : v.paymentState === 'paid' ? (
-          <Tag color="cyan">{t.cashier.readyForSapTag}</Tag>
+          <StatusPill tone="cyan">{t.cashier.readyForSapTag}</StatusPill>
         ) : (
-          <Tag color="orange">{t.cashier.unpaidTag}</Tag>
+          <StatusPill tone="amber">{t.cashier.unpaidTag}</StatusPill>
         ),
     },
     {
       title: t.table.actions,
       key: 'actions',
       align: 'right',
+      width: 260,
       render: (_, v) => (
         <Space size={6} wrap className="justify-end">
           {v.paymentState === 'unpaid' && (
@@ -340,8 +361,14 @@ export function CashierPage() {
             </>
           )}
           {v.paymentState === 'paid' && v.sapState === 'not_integrated' && (
-            <Button size="small" type="link" onClick={() => navigate('/sap-posting')}>
-              {t.nav.sapPosting} →
+            <Button
+              size="small"
+              type="default"
+              icon={<ArrowRightOutlined />}
+              iconPosition="end"
+              onClick={() => navigate('/sap-posting')}
+            >
+              {t.nav.sapPosting}
             </Button>
           )}
           <Button
@@ -359,35 +386,37 @@ export function CashierPage() {
     <div className="space-y-5">
       {contextHolder}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="m-0 text-2xl font-semibold tracking-tight text-text">
-            {t.cashier.title}
-          </h1>
-          <p className="mb-0 mt-1 max-w-3xl text-sm text-text-muted">{t.cashier.subtitle}</p>
+      {/* Flat Editorial Header */}
+      <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="m-0 text-2xl font-semibold text-text">{t.cashier.title}</h1>
+          <p className="m-0 max-w-3xl text-sm text-text-muted">{t.cashier.subtitle}</p>
         </div>
         <Button
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => setCreateModalOpen(true)}
+          className="shrink-0 self-start sm:self-auto"
         >
           {t.cashier.newLptBtn}
         </Button>
-      </div>
+      </header>
 
-      {/* Strict 1:1 Invariant Banner */}
-      <Alert
-        type="success"
-        showIcon
-        icon={<SafetyCertificateOutlined />}
-        message={
-          <span className="font-mono text-xs font-semibold">
+      {/* Slim Inline 1:1 Verified Invariant Bar */}
+      <div className="flex flex-col gap-1 rounded-[6px] border border-border border-l-2 border-l-emerald-600 bg-surface px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-l-emerald-400">
+        <div className="flex items-center gap-2">
+          <span
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            aria-hidden="true"
+          />
+          <span className="tabular-nums font-mono text-xs font-semibold text-text">
             {t.overview.invariantBadge(approvedCount, vouchers.length)}
           </span>
-        }
-        description={<span className="text-xs">{t.cashier.ruleCallout}</span>}
-      />
+        </div>
+        <span className="text-xs text-text-muted">{t.cashier.ruleCallout}</span>
+      </div>
 
+      {/* Transient validation feedback (AntD Alert reserved for dynamic errors) */}
       {validationError && (
         <Alert
           type="warning"
@@ -398,26 +427,38 @@ export function CashierPage() {
         />
       )}
 
-      {/* Section 1: LPT Approval Queue */}
-      <Card
-        title={t.cashier.lptSectionTitle}
-        className="border-border bg-surface"
-      >
-        <p className="mb-3 mt-0 text-xs text-text-muted">{t.cashier.lptSectionDesc}</p>
-        <Table<LptDocument>
-          rowKey="id"
-          columns={lptColumns}
-          dataSource={lpts}
-          pagination={false}
-          scroll={{ x: 760 }}
-          size="middle"
-        />
-      </Card>
+      {/* Frame 1: LPT Approval Queue */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/40 px-4 py-3">
+          <div>
+            <h2 className="m-0 text-sm font-semibold text-text">{t.cashier.lptSectionTitle}</h2>
+            <p className="m-0 mt-0.5 text-xs text-text-muted">{t.cashier.lptSectionDesc}</p>
+          </div>
+          <span className="tabular-nums font-mono text-[11px] font-medium text-text-muted">
+            {lpts.length} docs
+          </span>
+        </div>
+        <div className="ledger-table">
+          <Table<LptDocument>
+            rowKey="id"
+            columns={lptColumns}
+            dataSource={lpts}
+            pagination={false}
+            scroll={{ x: 760 }}
+            size="middle"
+          />
+        </div>
+      </section>
 
-      {/* Section 2: Cashier Manager Queue */}
-      <Card
-        title={t.cashier.voucherSectionTitle}
-        extra={
+      {/* Frame 2: Cashier Manager Voucher Queue */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="m-0 text-sm font-semibold text-text">
+              {t.cashier.voucherSectionTitle}
+            </h2>
+            <p className="m-0 mt-0.5 text-xs text-text-muted">{t.cashier.voucherSectionDesc}</p>
+          </div>
           <Segmented
             size="small"
             value={cashierFilter}
@@ -428,23 +469,24 @@ export function CashierPage() {
               { label: t.cashier.filterPaid, value: 'paid' },
             ]}
           />
-        }
-        className="border-border bg-surface"
-      >
-        <p className="mb-3 mt-0 text-xs text-text-muted">{t.cashier.voucherSectionDesc}</p>
+        </div>
         {filteredVouchers.length === 0 ? (
-          <Empty description={t.cashier.awaitingVoucherEmpty} />
+          <div className="py-10">
+            <Empty description={t.cashier.awaitingVoucherEmpty} />
+          </div>
         ) : (
-          <Table<PaymentVoucher>
-            rowKey="id"
-            columns={voucherColumns}
-            dataSource={filteredVouchers}
-            pagination={false}
-            scroll={{ x: 820 }}
-            size="middle"
-          />
+          <div className="ledger-table">
+            <Table<PaymentVoucher>
+              rowKey="id"
+              columns={voucherColumns}
+              dataSource={filteredVouchers}
+              pagination={false}
+              scroll={{ x: 820 }}
+              size="middle"
+            />
+          </div>
         )}
-      </Card>
+      </section>
 
       <ConfidentialityBanner />
 
@@ -545,7 +587,8 @@ export function CashierPage() {
         <div className="space-y-3">
           {evidenceTargetVoucher && (
             <Typography.Text type="secondary" className="block text-xs">
-              {evidenceTargetVoucher.voucherCode} — {evidenceTargetVoucher.title}
+              <span className="tabular-nums font-mono">{evidenceTargetVoucher.voucherCode}</span> —{' '}
+              {evidenceTargetVoucher.title}
             </Typography.Text>
           )}
           <div>
@@ -571,7 +614,7 @@ export function CashierPage() {
                   size="small"
                   onClick={() => setEvidenceInput(fileName)}
                 >
-                  {fileName}
+                  <span className="font-mono text-xs">{fileName}</span>
                 </Button>
               ))}
             </Space>
