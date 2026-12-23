@@ -19,16 +19,19 @@
     />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#183F6F" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1D36" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('andika_theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
+          var storedTheme = localStorage.getItem('andika_theme');
+          if (storedTheme === 'dark') {
             document.documentElement.classList.add('dark');
+          }
+          var storedLocale = localStorage.getItem('andika_locale');
+          if (storedLocale === 'id' || storedLocale === 'en') {
+            document.documentElement.lang = storedLocale;
           }
         } catch (e) {
           // Ignore storage access errors in restricted contexts.

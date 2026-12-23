@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type {
   LptDocument,
   PaymentVoucher,
+  SapSyncResultItem,
   VoucherPaymentState,
   WorkflowEvent,
 } from '../types/domain';
@@ -16,8 +17,11 @@ export interface WorkflowState {
   selectedVoucherId: string | null;
   validationError: string | null;
   actionNotice: string | null;
+  lastSapSyncResults: SapSyncResultItem[];
+  nextLptSeq: number;
   nextVoucherSeq: number;
   nextEventSeq: number;
+  nextSapSeq: number;
 }
 
 const INITIAL_LPTS: LptDocument[] = [
@@ -26,6 +30,11 @@ const INITIAL_LPTS: LptDocument[] = [
     documentCode: 'LPT-MOCK-001',
     title: 'Facility Maintenance Settlement (mock)',
     departmentLabel: 'Operations Unit A',
+    payeeLabel: 'Illustrative Vendor A (mock)',
+    categoryLabel: 'Facility Maintenance',
+    amount: 14500000,
+    dueDate: '2026-12-28',
+    referenceNote: 'Monthly preventive service — mock entry',
     submittedAt: '2026-12-20 09:00',
     approvalState: 'in_approval',
     approvedAt: null,
@@ -37,6 +46,11 @@ const INITIAL_LPTS: LptDocument[] = [
     documentCode: 'LPT-MOCK-002',
     title: 'IT Equipment Support Request (mock)',
     departmentLabel: 'IT Support',
+    payeeLabel: 'Illustrative Vendor B (mock)',
+    categoryLabel: 'IT Support',
+    amount: 8750000,
+    dueDate: '2026-12-29',
+    referenceNote: 'Workstation peripheral upkeep — mock entry',
     submittedAt: '2026-12-20 11:30',
     approvalState: 'in_approval',
     approvedAt: null,
@@ -48,6 +62,11 @@ const INITIAL_LPTS: LptDocument[] = [
     documentCode: 'LPT-MOCK-003',
     title: 'Fleet Service Reimbursement (mock)',
     departmentLabel: 'Logistics Unit B',
+    payeeLabel: 'Illustrative Vendor C (mock)',
+    categoryLabel: 'Fleet Operations',
+    amount: 6200000,
+    dueDate: '2026-12-30',
+    referenceNote: 'Scheduled inspection settlement — mock entry',
     submittedAt: '2026-12-21 08:45',
     approvalState: 'in_approval',
     approvedAt: null,
@@ -59,6 +78,11 @@ const INITIAL_LPTS: LptDocument[] = [
     documentCode: 'LPT-MOCK-004',
     title: 'Office Supplies Payment Request (mock)',
     departmentLabel: 'General Affairs',
+    payeeLabel: 'Illustrative Vendor D (mock)',
+    categoryLabel: 'General Affairs',
+    amount: 3900000,
+    dueDate: '2026-12-31',
+    referenceNote: 'Quarterly stationery restock — mock entry',
     submittedAt: '2026-12-22 10:15',
     approvalState: 'in_approval',
     approvedAt: null,
@@ -76,8 +100,11 @@ export function createInitialWorkflowState(): WorkflowState {
     selectedVoucherId: null,
     validationError: null,
     actionNotice: null,
+    lastSapSyncResults: [],
+    nextLptSeq: 5,
     nextVoucherSeq: 1,
     nextEventSeq: 1,
+    nextSapSeq: 1,
   };
 }
 
@@ -85,11 +112,30 @@ function nextEventId(seq: number): string {
   return `EVT-${String(seq).padStart(4, '0')}`;
 }
 
+function nextLptCode(seq: number): string {
+  return `LPT-MOCK-${String(seq).padStart(3, '0')}`;
+}
+
 function nextVoucherCode(seq: number): string {
   return `VCH-MOCK-${String(seq).padStart(3, '0')}`;
 }
 
+function nextSapDocId(seq: number): string {
+  return `SAP-MOCK-2026-${String(seq).padStart(4, '0')}`;
+}
+
 const ALLOWED_EVIDENCE_EXT = /\.(?:pdf|png|jpe?g)$/i;
+
+export interface CreateLptPayload {
+  title: string;
+  departmentLabel?: string;
+  payeeLabel: string;
+  categoryLabel: string;
+  amount: number;
+  dueDate: string;
+  referenceNote?: string;
+  timestamp: string;
+}
 
 const workflowSlice = createSlice({
   name: 'workflow',
@@ -104,6 +150,63 @@ const workflowSlice = createSlice({
     },
     clearValidationError(state) {
       state.validationError = null;
+    },
+    clearActionNotice(state) {
+      state.actionNotice = null;
+    },
+    clearLastSapSyncResults(state) {
+      state.lastSapSyncResults = [];
+    },
+    createLpt(state, action: PayloadAction<CreateLptPayload>) {
+      const title = action.payload.title.trim();
+      const payeeLabel = action.payload.payeeLabel.trim();
+      const categoryLabel = action.payload.categoryLabel.trim();
+      const departmentLabel = action.payload.departmentLabel?.trim() || 'Finance Operations';
+      const referenceNote = action.payload.referenceNote?.trim() || 'Mock submission note';
+      const dueDate = action.payload.dueDate.trim() || '2026-12-31';
+      const amount = Number(action.payload.amount);
+
+      if (!title || !payeeLabel || !categoryLabel || !Number.isFinite(amount) || amount <= 0) {
+        state.validationError =
+          'Complete title, illustrative payee, category, and a positive mock amount.';
+        state.actionNotice = null;
+        return;
+      }
+
+      const seq = state.nextLptSeq;
+      state.nextLptSeq += 1;
+      const id = `LPT-${String(seq).padStart(2, '0')}`;
+      const documentCode = nextLptCode(seq);
+
+      const newLpt: LptDocument = {
+        id,
+        documentCode,
+        title,
+        departmentLabel,
+        payeeLabel,
+        categoryLabel,
+        amount: Math.round(amount),
+        dueDate,
+        referenceNote,
+        submittedAt: action.payload.timestamp,
+        approvalState: 'in_approval',
+        approvedAt: null,
+        approvedBy: null,
+        voucherId: null,
+      };
+
+      state.lpts.unshift(newLpt);
+      state.events.unshift({
+        id: nextEventId(state.nextEventSeq),
+        step: 'LPT_CREATED',
+        entityCode: documentCode,
+        actor: 'requester.demo',
+        detail: `Created mock LPT (${categoryLabel}) for ${payeeLabel}.`,
+        timestamp: action.payload.timestamp,
+      });
+      state.nextEventSeq += 1;
+      state.validationError = null;
+      state.actionNotice = `Created ${documentCode} in approval queue.`;
     },
     approveLpt(
       state,
@@ -142,12 +245,16 @@ const workflowSlice = createSlice({
         lptId: lpt.id,
         lptCode: lpt.documentCode,
         title: lpt.title,
+        payeeLabel: lpt.payeeLabel,
+        categoryLabel: lpt.categoryLabel,
+        amount: lpt.amount,
         assignedTo: 'Cashier Manager',
         paymentState: 'unpaid',
         evidenceFiles: [],
         paidAt: null,
         paidConfirmedBy: null,
         sapState: 'not_integrated',
+        sapDocumentId: null,
         sapSyncedAt: null,
       };
 
@@ -163,7 +270,8 @@ const workflowSlice = createSlice({
         step: 'LPT_APPROVED',
         entityCode: `${lpt.documentCode} → ${voucherCode}`,
         actor,
-        detail: 'Approved LPT and generated exactly 1 linked Voucher assigned to Cashier Manager (unpaid).',
+        detail:
+          'Approved LPT and generated exactly 1 linked Voucher assigned to Cashier Manager (unpaid).',
         timestamp,
       });
       state.nextEventSeq += 1;
@@ -253,7 +361,7 @@ const workflowSlice = createSlice({
         step: 'MARKED_PAID',
         entityCode: voucher.voucherCode,
         actor,
-        detail: `Marked voucher Paid with ${voucher.evidenceFiles.length} evidence file(s).`,
+        detail: `Marked voucher Paid with ${voucher.evidenceFiles.length} evidence file(s). Ready for SAP Posting.`,
         timestamp,
       });
       state.nextEventSeq += 1;
@@ -284,19 +392,85 @@ const workflowSlice = createSlice({
         return;
       }
 
+      const sapDocumentId = nextSapDocId(state.nextSapSeq);
+      state.nextSapSeq += 1;
+
       voucher.sapState = 'integrated';
+      voucher.sapDocumentId = sapDocumentId;
       voucher.sapSyncedAt = timestamp;
+
+      state.lastSapSyncResults = [
+        {
+          voucherId: voucher.id,
+          voucherCode: voucher.voucherCode,
+          lptCode: voucher.lptCode,
+          sapDocumentId,
+          syncedAt: timestamp,
+          amount: voucher.amount,
+        },
+      ];
+
       state.events.unshift({
         id: nextEventId(state.nextEventSeq),
         step: 'SAP_INTEGRATED',
-        entityCode: voucher.voucherCode,
+        entityCode: `${voucher.voucherCode} → ${sapDocumentId}`,
         actor,
         detail: 'Simulated client-side transition to Integrated with SAP (no live API call).',
         timestamp,
       });
       state.nextEventSeq += 1;
       state.validationError = null;
-      state.actionNotice = `${voucher.voucherCode} is now Integrated with SAP (simulated).`;
+      state.actionNotice = `${voucher.voucherCode} is now Integrated with SAP (${sapDocumentId}, simulated).`;
+    },
+    batchSyncVouchersToSap(
+      state,
+      action: PayloadAction<{ voucherIds: string[]; triggeredBy?: string; timestamp: string }>,
+    ) {
+      const { voucherIds, timestamp } = action.payload;
+      const actor = action.payload.triggeredBy?.trim() || 'integration.service';
+      const synced: SapSyncResultItem[] = [];
+
+      for (const voucherId of voucherIds) {
+        const voucher = state.vouchers.find((v) => v.id === voucherId);
+        if (!voucher || voucher.paymentState !== 'paid' || voucher.sapState === 'integrated') {
+          continue;
+        }
+        const sapDocumentId = nextSapDocId(state.nextSapSeq);
+        state.nextSapSeq += 1;
+
+        voucher.sapState = 'integrated';
+        voucher.sapDocumentId = sapDocumentId;
+        voucher.sapSyncedAt = timestamp;
+
+        synced.push({
+          voucherId: voucher.id,
+          voucherCode: voucher.voucherCode,
+          lptCode: voucher.lptCode,
+          sapDocumentId,
+          syncedAt: timestamp,
+          amount: voucher.amount,
+        });
+
+        state.events.unshift({
+          id: nextEventId(state.nextEventSeq),
+          step: 'SAP_INTEGRATED',
+          entityCode: `${voucher.voucherCode} → ${sapDocumentId}`,
+          actor,
+          detail: 'Simulated batch transition to Integrated with SAP (no live API call).',
+          timestamp,
+        });
+        state.nextEventSeq += 1;
+      }
+
+      if (synced.length === 0) {
+        state.validationError = 'Select at least one Paid voucher ready for SAP posting.';
+        state.actionNotice = null;
+        return;
+      }
+
+      state.lastSapSyncResults = synced;
+      state.validationError = null;
+      state.actionNotice = `Synced ${synced.length} voucher(s) to Mock SAP.`;
     },
     resetMockData() {
       return createInitialWorkflowState();
@@ -308,10 +482,14 @@ export const {
   selectVoucher,
   setCashierFilter,
   clearValidationError,
+  clearActionNotice,
+  clearLastSapSyncResults,
+  createLpt,
   approveLpt,
   attachPaymentEvidence,
   markVoucherPaid,
   syncVoucherToSap,
+  batchSyncVouchersToSap,
   resetMockData,
 } = workflowSlice.actions;
 

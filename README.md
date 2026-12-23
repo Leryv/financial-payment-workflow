@@ -1,6 +1,10 @@
 # Financial Document & Payment Workflow System
 
-Standalone, **100% client-side** interactive case study and Redux Toolkit workflow simulation for **Andika Ibnu Mubarok**'s portfolio (`financial-payment-workflow`), configured for static deployment on **Vercel**.
+Standalone, **100% client-side** multi-route interactive case study and workflow simulator for **Andika Ibnu Mubarok**'s portfolio (`financial-payment-workflow`), built with **React, TypeScript, Ant Design v5, React Router v6, Redux Toolkit, Tailwind CSS, and Vite** for static deployment on **Vercel**.
+
+- **Live Demo:** https://financial-payment-workflow.vercel.app
+- **Theme:** Corporate Navy Blue, Amber Accent & White (Light & Dark mode)
+- **Languages:** Bilingual **English (`EN`)** & **Bahasa Indonesia (`ID`)** via Redux Toolkit (`localStorage`: `andika_locale`, `andika_theme`)
 
 > **Disclosure:** `sanitized-only` | **Confidential:** `true`
 > **Availability:** Internal enterprise system — sanitized case study with client-side interactive simulation.
@@ -9,49 +13,23 @@ Standalone, **100% client-side** interactive case study and Redux Toolkit workfl
 >
 > **Confidentiality Note:** *Failure and edge-case handling details are omitted for confidentiality.*
 
-## Case Study Overview
+## Multi-Route Interactive Experience
 
-An approval-to-payment workflow built with **Laravel**, **Blade**, **Vite**, **Microsoft SQL Server**, and **REST API (SAP integration)**: approved **LPT** (*Lembar Pengantar Transaksi*) documents generate vouchers (**strict 1:1**), cashier managers track payment statuses and attach payment evidence, and completed vouchers integrate with **SAP**.
+| Route | Screen | Highlights |
+| --- | --- | --- |
+| `/` | **Workflow Overview** | Corporate navy hero, guided 3-step Recruiter Quick-Try bar, 4 live KPI `Statistic` cards, linear 1:1 `Steps` pipeline (`LPT` → `Cashier Check` → `Voucher 1:1` → `Mock SAP`), prominent confidentiality notice, and transaction register preview with detail drawer |
+| `/cashier` | **LPT & Cashier Queue** | `+ New Mock LPT` (*Lembar Pengantar Transaksi*) modal form, strict 1:1 LPT-to-Voucher enforcement, Cashier Manager voucher queue (`All` / `Unpaid` / `Paid`), mock payment evidence attachment, and `Mark Paid` transition |
+| `/sap-posting` | **Posting Voucher ke SAP (Simulation)** | `Simulation Mode (Mock SAP)` badge, two clickable summary filter cards (`Ready for SAP Posting` vs `Integrated with SAP`), batch selection sync + per-row single sync, result modal with generated mock `SAP-MOCK-2026-XXXX` IDs, audit timeline, and lineage drawer |
+| `/case-study` | **Architecture & Case Study** | Tabbed bilingual technical write-up preserving both hand-authored SVG diagrams, 1:1 invariant explanation, tech stack table, decision records, limitations, and confidentiality note |
 
-### Known Workflow
+## Known Workflow (Sanitized & Linear)
 
 1. An **LPT** document (*Lembar Pengantar Transaksi*) enters the approval process (`in approval`).
 2. Upon approval, a voucher is generated (**strict 1:1 relationship** — one LPT produces exactly one voucher).
-3. The payment list is assigned to the Cashier Manager, who manages `unpaid` / `paid` statuses.
-4. Payment evidence can be uploaded (simulated filename attachment).
-5. Once successful, voucher data is integrated with **SAP** (`Integrated with SAP`).
+3. The payment list is assigned to the Cashier Manager, who manages `unpaid` / `paid` statuses and attaches payment evidence.
+4. Once successful, voucher data is integrated with **SAP** (`Integrated with SAP` — simulated client-side).
 
-## Interactive Redux Toolkit Workflow (`src/store/workflowSlice.ts`)
-
-- **Step 1 — LPT Approval Queue:** 4 mock LPT documents in `in_approval` state. Clicking **Approve LPT** generates **exactly 1** linked Voucher (`unpaid`) assigned to Cashier Manager (duplicate approvals blocked inside the reducer with a live `1:1 verified` invariant badge).
-- **Step 2 — Cashier Manager View:** Filter vouchers (`All` / `Unpaid` / `Paid`), attach a mock evidence filename (e.g., `receipt-001.pdf`), and mark **Paid** (requires evidence first).
-- **Step 3 — Sync to SAP:** Simulated client-side transition to `Integrated with SAP` (requires `paid` status first).
-- **Workflow Timeline & Reset Mock Data:** Chronological event log of every transition plus deterministic reset clearing `localStorage`.
-
-## Project Structure
-
-```text
-financial-payment-workflow/
-├─ .agents/                  # Antigravity rules & AI skills
-├─ .claude/                  # Claude Code memory, skills & slash commands
-├─ AGENTS.md / CLAUDE.md     # Agent instructions
-├─ scripts/check-content.ts  # Banned-word, TODO_ & sensitive-pattern scanner
-├─ src/
-│  ├─ components/
-│  │  ├─ case-study/         # AtAGlance, TableOfContents, DecisionRecordCard, ConfidentialNote
-│  │  ├─ demos/              # FinancialWorkflowDemo, WorkflowToolbar, LptApprovalPanel, CashierVoucherPanel, WorkflowTimelinePanel
-│  │  ├─ diagrams/           # DiagramFigure, WorkflowSwimlaneDiagram, EntityStateFlowDiagram
-│  │  └─ layout/             # SkipLink, SiteHeader, ThemeToggle, SiteFooter, ContactLinks
-│  ├─ data/                  # profile.ts, project02.ts
-│  ├─ lib/                   # visibility.ts (badge, link & consent gates)
-│  ├─ store/                 # index.ts (store + localStorage sync), workflowSlice.ts
-│  ├─ styles/globals.css     # Stone + blue design tokens, light/dark, focus, reduced-motion
-│  └─ types/domain.ts        # Strict TypeScript domain models
-├─ tests/                    # store.test.ts, content.test.ts, demo.test.tsx
-└─ vercel.json               # Security headers, asset caching & SPA fallback rewrite
-```
-
-> **Note:** `Laravel`, `Blade`, `Vite`, `Microsoft SQL Server`, and `REST API (SAP integration)` describe the sanitized enterprise system. `React`, `TypeScript`, `Redux Toolkit`, `Tailwind CSS`, and `Vite` power this **client-side simulation app**.
+Zero invented rejection, retry, or reversal branches are added; `statusConfirmed: false` and `contributionConfirmed: false` badges remain hidden.
 
 ## Local Development & Quality Checks
 
@@ -66,17 +44,14 @@ npm run dev
 | `npm run lint` | Run ESLint (TypeScript + React Hooks + `jsx-a11y`) |
 | `npm run typecheck` | Run `tsc --noEmit` (`strict: true`, `noUncheckedIndexedAccess: true`) |
 | `npm run test` | Run Vitest unit & component tests |
-| `npm run build` | Typecheck + Vite production build into `dist/` |
+| `npm run build` | Typecheck + Vite production build into `dist/` (with `vendor` chunk splitting) |
 | `npm run preview` | Preview production bundle locally |
-| `npm run check:content` | Scan `src/data/` and `dist/` for banned words, `TODO_`, and sensitive patterns |
+| `npm run check:content` | Scan `src/`, `src/data/`, and `dist/` for banned words, confidential names, `TODO_`, and sensitive patterns |
 | `npm run check` | Full gate: `lint && typecheck && test && build && check:content` |
 
 ## Deploy on Vercel
 
-1. Push this standalone repository's `main` branch to its GitHub repository (e.g., `Leryv/financial-payment-workflow`).
-2. In Vercel, import that repository directly.
-3. Preset: **Vite** (`Build Command: npm run build`, `Output Directory: dist`).
-4. Deploy — `vercel.json` is already configured.
+Imported directly from `Leryv/financial-payment-workflow` (`main` branch), Framework Preset: **Vite** (`npm run build` → `dist/`). `vercel.json` handles SPA rewrites for all sub-routes (`/cashier`, `/sap-posting`, `/case-study`), security headers, and asset caching.
 
 ## AI Agent Configuration
 

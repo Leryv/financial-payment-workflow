@@ -1,3 +1,6 @@
+export type Locale = 'en' | 'id';
+export type ThemeMode = 'light' | 'dark';
+
 export type ProjectStatus =
   | 'production'
   | 'independent'
@@ -107,6 +110,11 @@ export interface LptDocument {
   documentCode: string;
   title: string;
   departmentLabel: string;
+  payeeLabel: string;
+  categoryLabel: string;
+  amount: number;
+  dueDate: string;
+  referenceNote: string;
   submittedAt: string;
   approvalState: LptApprovalState;
   approvedAt: string | null;
@@ -120,16 +128,21 @@ export interface PaymentVoucher {
   lptId: string;
   lptCode: string;
   title: string;
+  payeeLabel: string;
+  categoryLabel: string;
+  amount: number;
   assignedTo: 'Cashier Manager';
   paymentState: VoucherPaymentState;
   evidenceFiles: string[];
   paidAt: string | null;
   paidConfirmedBy: string | null;
   sapState: SapSyncState;
+  sapDocumentId: string | null;
   sapSyncedAt: string | null;
 }
 
 export type WorkflowEventType =
+  | 'LPT_CREATED'
   | 'LPT_APPROVED'
   | 'EVIDENCE_ATTACHED'
   | 'MARKED_PAID'
@@ -142,4 +155,13 @@ export interface WorkflowEvent {
   actor: string;
   detail: string;
   timestamp: string;
+}
+
+export interface SapSyncResultItem {
+  voucherId: string;
+  voucherCode: string;
+  lptCode: string;
+  sapDocumentId: string;
+  syncedAt: string;
+  amount: number;
 }
